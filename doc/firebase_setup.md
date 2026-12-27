@@ -1,6 +1,6 @@
 # Firebase setup
 
-Done once by the operator of the relay; users never need this. Not carried out yet, so menu names may differ slightly.
+Done once by the operator of the relay; users never need this. Menu names may differ slightly.
 
 ## How Firebase is organised
 
@@ -28,7 +28,8 @@ Firebase's default key can do far more than send messages, so create a limited o
 3. Open it, then **Keys > Add key > Create new key > JSON**.
 4. Store the file **outside this repository**. Anyone who has it can send notifications to every user.
 
-If sending fails with a permission error, check that the **Firebase Cloud Messaging API** is enabled in the project.
+A new role can take a few minutes to take effect; until then, sending fails with a permission error. If it keeps
+failing, check that the **Firebase Cloud Messaging API** is enabled in the project.
 
 ## 4. Give the key to the relay
 

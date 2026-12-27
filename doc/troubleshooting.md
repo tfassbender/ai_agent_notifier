@@ -29,3 +29,6 @@ at the first part that fails.
 
 Compare a push with the watch in use and one after 30 minutes asleep. If only the second is late, check the watch's
 battery settings for the app.
+
+Turn wireless debugging off and check that the phone is connected over Bluetooth. In the delivery test, pushes took up
+to 167 seconds around the use of wireless debugging, and at most 2 seconds without it.

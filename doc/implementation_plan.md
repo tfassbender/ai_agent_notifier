@@ -1,6 +1,6 @@
 # Implementation plan
 
-Status: step 0 done. Steps 1-4 not started.
+Status: step 0 done, step 1 in progress. Steps 2-4 not started.
 
 ## Decisions
 
@@ -24,11 +24,18 @@ The reasons are in [architecture.md](architecture.md).
 
 The main unknown is whether pushes arrive reliably while the watch is asleep. This is tested before anything else.
 
-- [ ] Create the Firebase project ([firebase_setup.md](firebase_setup.md))
+- [x] Create the Firebase project ([firebase_setup.md](firebase_setup.md))
 - [ ] Create the release signing key outside the repository and back it up
-- [ ] Minimal watch app: notification permission, receives a push, shows it, vibrates
-- [ ] Local sender script that uses the service account key directly (for this test only)
-- [ ] Test on the real watch: in use, asleep for 30+ minutes, on Wi-Fi without the phone, on Bluetooth only
+- [x] Minimal watch app: notification permission, receives a push, shows it, vibrates
+- [x] Local sender script that uses the service account key directly (for this test only):
+  `scripts/delivery-test.mjs`
+- [x] Test in the Wear OS emulator, also with simulated deep sleep
+- [x] Test on the real watch (Galaxy Watch 9, Wear OS 7) in everyday use, phone connected over Bluetooth
+- [ ] Not tested: Wi-Fi without the phone, and lying untouched for 30+ minutes
+
+Result (2026-12-27): with Bluetooth on and debugging off, 4 of 4 pushes, 15 minutes apart, arrived within 2 seconds.
+Before that, around the use of wireless debugging, 3 of 4 pushes took 27 to 167 seconds. Probable cause, not proven:
+the watch was switching between Wi-Fi and Bluetooth or had no connection.
 
 **Done when** alerts reliably arrive within seconds. Otherwise stop and discuss before building more.
 
