@@ -1,7 +1,6 @@
 # Cloudflare Worker
 
-Done once by the operator of the relay. The Worker isn't built yet; the commands are the intended procedure and are
-corrected in step 2.
+Done once by the operator of the relay.
 
 ## What is a Worker?
 
@@ -26,12 +25,12 @@ Checked on 2026-12-27:
 
 - Above the daily request limit, calls fail with error 1027. Above the CPU limit, they fail with error 1102.
 - The limits apply to the whole account.
-- Not confirmed by the documentation: whether a payment card is needed, and whether the built-in rate limiter is
-  included. It only counts approximately and per location. Alternative: count in D1.
+- The built-in rate limiter could be deployed on a free account. It only counts approximately and per location.
 
 ## First setup
 
-Needs Node and a Cloudflare account. Run in `worker/`:
+Needs Node and a Cloudflare account. Open **Workers & Pages** in the dashboard once: this creates the account's
+`workers.dev` subdomain, without which the scheduled cleanup can't be deployed. Then run in `worker/`:
 
 ```
 npm install
@@ -66,7 +65,8 @@ The domain must already be managed by Cloudflare in the same account.
    ```
 
 3. Run `npx wrangler deploy`. Cloudflare creates the DNS record and the certificate itself. Don't add them by hand.
-4. Open the address in a browser. The certificate may take a few minutes.
+4. Open the address in a browser. The certificate may take a few minutes. If the name was looked up before it existed,
+   the local network may not find it for a while.
 
 Other subdomains and existing servers on the domain are not affected.
 

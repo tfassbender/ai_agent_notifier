@@ -1,6 +1,6 @@
 # Implementation plan
 
-Status: step 0 done, step 1 in progress. Steps 2-4 not started.
+Status: steps 0-2 done, except for the open points listed there. Steps 3 and 4 not started.
 
 ## Decisions
 
@@ -41,12 +41,13 @@ the watch was switching between Wi-Fi and Bluetooth or had no connection.
 
 ## Step 2: relay (`worker/`)
 
-- [ ] Deploy a minimal Worker that signs the Firebase login, and measure its CPU time (free limit: 10 ms)
-- [ ] Database tables, endpoints and limits as in [architecture.md](architecture.md)
-- [ ] Reuse the Firebase access token until shortly before it expires
-- [ ] Daily cleanup of unpaired registrations; delete watches that Firebase reports as gone
-- [ ] Tests: expired and reused codes, wrong secrets, limits, dead tokens
-- [ ] Connect the subdomain ([cloudflare_worker.md](cloudflare_worker.md))
+- [x] Deploy the Worker and measure its CPU time (free limit: 10 ms): 5 ms for one `POST /notify`, at most 6 ms for the
+  other requests measured
+- [x] Database tables, endpoints and limits as in [architecture.md](architecture.md)
+- [x] Reuse the Firebase access token until shortly before it expires
+- [x] Daily cleanup of unpaired registrations; delete watches that Firebase reports as gone
+- [x] Tests: expired and reused codes, wrong secrets, limits, dead tokens
+- [x] Connect the subdomain ([cloudflare_worker.md](cloudflare_worker.md))
 
 **Done when** a `curl` call with a paired secret makes the watch vibrate, and the tests pass.
 

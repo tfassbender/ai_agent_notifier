@@ -3,8 +3,7 @@
 Notifications on a Wear OS watch when an AI coding agent on your PC is done or needs an answer. Claude Code is
 supported first; other agents and scripts can use the same command.
 
-> **Status: planned, nothing is implemented yet.** The documentation describes the intended design and is
-> corrected as each part is built. See the [implementation plan](doc/implementation_plan.md).
+> **Status: in development, not usable yet.** The relay works; the watch app and the PC side are not finished. See the [implementation plan](doc/implementation_plan.md).
 
 ```
 agent hook (PC) --> relay (Cloudflare Worker) --> Firebase (FCM) --> Wear OS app

@@ -1,6 +1,6 @@
 # Architecture
 
-Planned design; nothing is implemented yet.
+The relay is implemented. The watch app is only a delivery test so far, and the PC side is not started.
 
 ```
  PAIRING (once)
@@ -35,7 +35,8 @@ Secrets are sent as `Authorization: Bearer <secret>`.
 
 - Pairing codes work once and expire after 10 minutes.
 - Secrets are random and stored only as hashes.
-- Limits: registrations and pairing attempts per IP address, notifications per PC. The numbers are set in step 2.
+- Limits per minute: 10 registrations and 10 pairing attempts per IP address, 20 requests per PC or watch.
+  Cloudflare counts approximately and per location.
 - Watches that were never paired are deleted after a day.
 
 ## Message format
