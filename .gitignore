@@ -1,0 +1,44 @@
+# --- Secrets and personal config (never commit) ---
+google-services.json
+*service-account*.json
+*service_account*.json
+*firebase-adminsdk*.json
+.dev.vars*
+.env*
+!.env.example
+!.dev.vars.example
+# Contains the relay address and database id; wrangler.example.jsonc is committed instead
+worker/wrangler.jsonc
+local.properties
+keystore.properties
+*.jks
+*.keystore
+signing/
+
+# --- Android / Gradle ---
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# --- Node / Cloudflare ---
+node_modules/
+.wrangler/
+dist/
+coverage/
+
+# --- IDE / OS / logs ---
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak

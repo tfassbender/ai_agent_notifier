@@ -1,0 +1,94 @@
+# Architecture
+
+Planned design; nothing is implemented yet.
+
+```
+ PAIRING (once)
+   Watch --POST /register (FCM token)--> Relay --> watch secret + pairing code
+   User types the code on the PC
+   PC ----POST /pair (code)-----------> Relay --> PC secret
+
+ NOTIFICATION
+   Agent hook --> notify script --POST /notify (PC secret)--> Relay --> FCM --> Watch app --> shown or filtered
+```
+
+## Parts
+
+| Folder | Content |
+|---|---|
+| `wear/` | Wear OS app (Kotlin, Compose) |
+| `worker/` | Relay (TypeScript, Cloudflare Worker, D1) |
+| `plugin/` | `notify` script, settings, Claude Code plugin (Node) |
+
+## Relay endpoints
+
+Secrets are sent as `Authorization: Bearer <secret>`.
+
+| Endpoint | Caller | Purpose |
+|---|---|---|
+| `POST /register` | Watch, no secret | Stores the FCM token; returns the watch secret and a pairing code |
+| `POST /code` | Watch | New pairing code, e.g. for another PC |
+| `PUT /token` | Watch | Replaces the FCM token |
+| `DELETE /register` | Watch | Deletes the watch and all its PCs |
+| `POST /pair` | PC, no secret | Swaps a pairing code for a PC secret |
+| `POST /notify` | PC | Sends an event to the paired watch only |
+
+- Pairing codes work once and expire after 10 minutes.
+- Secrets are random and stored only as hashes.
+- Limits: registrations and pairing attempts per IP address, notifications per PC. The numbers are set in step 2.
+- Watches that were never paired are deleted after a day.
+
+## Message format
+
+Body of `POST /notify`. Only `event` is required; the PC leaves out whatever the user switched off.
+
+```json
+{
+  "event": "question",
+  "agent": "Claude Code",
+  "project": "my_project",
+  "message": "needs your permission to use Bash",
+  "answer": "..."
+}
+```
+
+- `event` is `done` or `question`.
+- Texts are shortened on the PC, and the relay enforces a maximum size. FCM allows about 4 KB per message.
+- The relay sends a data-only FCM message with high priority and a short lifetime, so the app can filter it and
+  outdated alerts are dropped.
+
+## Claude Code events
+
+| Hook | Matcher | Event |
+|---|---|---|
+| `Notification` | `idle_prompt` (about 60 seconds after finishing, without input) | `done` |
+| `Notification` | `permission_prompt` | `question` |
+
+## Decisions
+
+**A relay instead of sending from the PC.** Sending through FCM needs the project's private key. If it shipped with
+the script, any user could extract it and send notifications to everyone. The alternative, one Firebase project per
+user, is too much setup.
+
+**Cloudflare Worker instead of an own server.** Nothing to maintain, and it doesn't depend on a home server. The
+address is an own subdomain because it is built into the app: it can later point to another relay without an app update.
+
+**Own Firebase project.** The relay's key then can't reach any other app.
+
+**No phone app.** Google recommends FCM directly to the watch. Near the phone, the watch generally uses the phone's
+connection over Bluetooth, otherwise Wi-Fi. If delivery proves unreliable in step 1, this is reconsidered.
+
+**Filtering on the watch.** Switches take effect immediately, even offline.
+
+**Settings separate from the script.** Updates to the script never overwrite the user's choices.
+
+## Where secrets live
+
+| Item | Secret? | Place |
+|---|---|---|
+| Firebase service account key | **Yes**, can send to all users | Cloudflare secret; local copy outside the repository |
+| PC secret | Yes, can send to one watch | User profile on the PC |
+| Watch secret | Yes | App storage on the watch |
+| Release signing key | **Yes**, app updates need it | Outside the repository, with a backup |
+| `google-services.json` | No, identifies the project and ships in the app | Gitignored |
+| Relay address, database id | No | Gitignored `wrangler.jsonc`; example file committed |
