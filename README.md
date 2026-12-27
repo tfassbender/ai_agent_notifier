@@ -12,9 +12,16 @@ agent hook (PC) --> relay (Cloudflare Worker) --> Firebase (FCM) --> Wear OS app
 
 ## Setup
 
-Everyone runs their own relay and Firebase project; both fit into the free plans. There is no shared server and no
-released app. You need a Wear OS watch (Wear OS 3 or newer), a Google account, a Cloudflare account and
-[Claude Code](https://claude.com/claude-code). An own domain at Cloudflare is optional.
+Everyone runs their own relay and Firebase project; both fit into the free plans. There is no shared server. You need:
+
+- a Wear OS watch (Wear OS 3 or newer)
+- a Google account and a Cloudflare account; an own domain at Cloudflare is optional
+- [Claude Code](https://claude.com/claude-code) and [Node](https://nodejs.org) 22 or newer
+
+The watch app is a ready-made APK:
+**[Download ai-agent-notifier.apk](https://github.com/tfassbender/ai_agent_notifier/releases/latest/download/ai-agent-notifier.apk)**
+([all releases](https://github.com/tfassbender/ai_agent_notifier/releases)). It is the same for everyone and contains no
+addresses or keys. Your own settings are sent to the app when it is installed, so you don't need to build anything.
 
 **Copy the following text into Claude Code.** Claude then does most of the work and guides you through the rest.
 
@@ -34,12 +41,13 @@ How to work with me:
 
 Steps:
 1. Clone the repository to a permanent folder that I choose (the plugin runs from there). Read README.md and the files in
-   doc/. Check for Node 22 or newer, the Android SDK with adb (part of Android Studio) and a JDK (Android Studio has one
-   in its "jbr" folder).
+   doc/. Check for Node 22 or newer and adb. If adb is missing, the "SDK Platform-Tools" from
+   developer.android.com are enough; Android Studio isn't needed.
 2. Firebase, see doc/firebase_setup.md. Ask for a personal Google account, because company accounts often block keys.
    With "npx firebase-tools": login, projects:create (the project id must be unique worldwide), apps:create ANDROID with
-   the package name com.tfassbender.aiagentnotifier, and apps:sdkconfig ANDROID to save wear/google-services.json. If
-   creating the project fails, let me create it once at console.firebase.google.com.
+   the package name com.tfassbender.aiagentnotifier, and apps:sdkconfig ANDROID to save
+   ~/.ai-agent-notifier/google-services.json. If creating the project fails, let me create it once at
+   console.firebase.google.com.
 3. Key for the relay, with the gcloud command line tool: enable fcm.googleapis.com, create the service account
    "relay-sender" with only the role roles/firebasecloudmessaging.admin, and save its JSON key as
    ~/.ai-agent-notifier/service-account.json, outside the repository. Don't use the firebase-adminsdk account. A new role
@@ -50,15 +58,16 @@ Steps:
    apply the migrations with --remote, run the tests, deploy, and set the secret FIREBASE_SERVICE_ACCOUNT from the key
    file. Don't look up a new subdomain before it is deployed: the router may remember for 30 minutes that it didn't exist.
    GET / must answer "AI Agent Notifier relay".
-5. Watch app: add relay.url=https://<my relay> to local.properties next to sdk.dir, then build with
-   "gradlew :wear:assembleDebug".
-6. Install it on the watch with adb over Wi-Fi. Guide me: turn on the developer options (tap the software version 7 times),
-   ADB debugging and wireless debugging, then "Pair new device", which shows a code, an address and a port. The port for
-   connecting is a different one and changes; "adb mdns services" shows it. The watch often drops the Wi-Fi: put it on the
-   charger and turn off Bluetooth on the phone during the installation. If adb reports "device offline", check first
-   whether the app was installed anyway.
+5. Watch app: download the APK, don't build it:
+   https://github.com/tfassbender/ai_agent_notifier/releases/latest/download/ai-agent-notifier.apk
+6. Connect the watch with adb over Wi-Fi. Guide me: turn on the developer options (tap the software version 7 times), ADB
+   debugging and wireless debugging, then "Pair new device", which shows a code, an address and a port for "adb pair".
+   The watch often drops the Wi-Fi: put it on the charger and turn off Bluetooth on the phone during the installation.
+   Then install the app and send it my settings (the script finds the watch and repeats lost connections):
+   node scripts/install-watch.mjs --apk <file> --relay https://<my relay>
+   Let me confirm "Use this relay?" on the watch and allow notifications.
 7. Afterwards, let me turn debugging off and Bluetooth on again, and wear the watch: with debugging on, notifications can
-   be minutes late, and on the charger it may not vibrate. Let me open the app and allow notifications.
+   be minutes late, and on the charger it may not vibrate.
 8. Pair this PC: ask me for the code on the watch, then run
    node plugin/notify.mjs pair <code> --relay https://<my relay>
    Send a test with: node plugin/notify.mjs send question --message "Test"  Ask me whether the watch vibrated.
@@ -81,6 +90,14 @@ Clone the repository there, install the plugin as in step 9, choose **Add a PC**
 node plugin/notify.mjs pair <code> --relay https://<address of the relay>
 node plugin/notify.mjs send done --agent "Backup" --message "Finished without errors"
 ```
+
+### Updating or building the app
+
+Install a newer APK with `node scripts/install-watch.mjs --apk <file>`; pairing and settings are kept. Without `--apk`,
+the script only sends the settings, e.g. after the relay has moved.
+
+To build the app yourself, run `./gradlew :wear:assembleDebug` (needs the Android SDK). An APK signed with another key
+can't replace an installed one, so uninstall the app first.
 
 ## Settings
 

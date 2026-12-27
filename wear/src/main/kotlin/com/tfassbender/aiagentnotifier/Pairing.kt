@@ -9,10 +9,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
-/** Keeps the watch registered at the relay. Results are in [Store]; failures are thrown. */
+/** Keeps the watch registered at the relay. Only usable after the app was set up. Results are in [Store]; failures are thrown. */
 class Pairing(context: Context) {
     private val store = Store(context)
-    private val relay = RelayClient()
+    private val relay by lazy { RelayClient(checkNotNull(store.config).relay) }
 
     /** Registers the watch if needed, otherwise updates the installation ID and the number of PCs. */
     suspend fun refresh() = exclusive {

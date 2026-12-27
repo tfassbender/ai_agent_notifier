@@ -3,16 +3,18 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.google.services)
 }
 
-// The relay's address is not in the repository: set relay.url in local.properties (gitignored).
-val localProperties = Properties().apply {
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+// versionCode = MAJOR * 10000 + MINOR * 100 + PATCH
+val appVersion = "1.0.0"
+val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+    major * 10_000 + minor * 100 + patch
 }
-val relayUrl = providers.gradleProperty("relay.url").orNull
-    ?: localProperties.getProperty("relay.url")
-    ?: "https://notifier.example.com"
+
+// signing/ is gitignored. Without it, the release build is unsigned.
+val releaseSigning = rootProject.file("signing/keystore.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }
+}
 
 android {
     namespace = "com.tfassbender.aiagentnotifier"
@@ -23,13 +25,30 @@ android {
     }
 
     defaultConfig {
-        // Must match google-services.json, so the debug build has no ID suffix.
+        // Must match the Android app in the Firebase project, so the debug build has no ID suffix.
         applicationId = "com.tfassbender.aiagentnotifier"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
-        buildConfigField("String", "RELAY_URL", "\"${relayUrl.trimEnd('/')}\"")
+        versionCode = appVersionCode
+        versionName = appVersion
+    }
+    signingConfigs {
+        if (releaseSigning != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseSigning.getProperty("storeFile"))
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (releaseSigning != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -54,6 +73,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.coroutines.play.services)
     testImplementation(libs.junit)
+    testImplementation(libs.json)
     constraints {
         // Play services bring in an old version that breaks permission requests.
         implementation(libs.androidx.fragment)

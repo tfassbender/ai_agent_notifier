@@ -3,6 +3,10 @@
     <string name="app_name">AI Agent Notifier</string>
     <string name="channel_alerts">Agent alerts</string>
 
+    <string name="setup_title">Not set up yet</string>
+    <string name="setup_text">Run the setup on your PC. See the README on GitHub: tfassbender/ai_agent_notifier</string>
+    <string name="config_question">Use this relay?</string>
+
     <string name="pair_title">Pair a PC</string>
     <string name="pair_hint">Enter this code on the PC. Valid until %1$s.</string>
     <string name="code_expired">The code has expired.</string>

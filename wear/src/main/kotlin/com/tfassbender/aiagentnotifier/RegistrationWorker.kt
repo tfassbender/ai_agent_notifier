@@ -14,7 +14,7 @@ import java.io.IOException
 class RegistrationWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = try {
-        Pairing(applicationContext).updateFid()
+        if (Store(applicationContext).config != null) Pairing(applicationContext).updateFid()
         Result.success()
     } catch (e: RelayException) {
         // An unknown secret does not get better; opening the app registers the watch again.

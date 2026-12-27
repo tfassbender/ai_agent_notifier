@@ -1,6 +1,8 @@
 package com.tfassbender.aiagentnotifier
 
 import android.app.Application
+import android.content.ComponentName
+import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class UiState(
+    val configured: Boolean,
     val switches: Switches,
     val pcs: Int,
     val code: PairingCode?,
@@ -18,15 +21,36 @@ data class UiState(
     val addingPc: Boolean = false,
     val busy: Boolean = false,
     val failed: Boolean = false,
+    /** Sent by the PC, waiting for the user's confirmation. */
+    val offeredConfig: Config? = null,
 ) {
     val showsCode get() = pcs == 0 || addingPc
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val store = Store(app)
-    private val pairing = Pairing(app)
-    private val _state = MutableStateFlow(UiState(store.switches, store.pcs, store.code))
+    private var pairing = Pairing(app)
+    private val _state = MutableStateFlow(UiState(store.config != null, store.switches, store.pcs, store.code))
     val state: StateFlow<UiState> = _state.asStateFlow()
+
+    /** Other apps could send a configuration too, so the user has to confirm it. */
+    fun offerConfig(config: Config) {
+        if (config != store.config) _state.update { it.copy(offeredConfig = config) }
+    }
+
+    fun declineConfig() = _state.update { it.copy(offeredConfig = null) }
+
+    fun acceptConfig() {
+        store.config = _state.value.offeredConfig ?: return
+        val app = getApplication<NotifierApp>()
+        if (!app.startFirebase()) {
+            app.startActivity(Intent.makeRestartActivityTask(ComponentName(app, MainActivity::class.java)))
+            Runtime.getRuntime().exit(0)
+        }
+        pairing = Pairing(app)
+        _state.value = UiState(configured = true, store.switches, store.pcs, store.code)
+        refresh()
+    }
 
     /** When the app is opened. */
     fun refresh() = run {
@@ -68,7 +92,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun run(action: suspend () -> Unit) {
-        if (_state.value.busy) return
+        if (_state.value.busy || !_state.value.configured) return
         _state.update { it.copy(busy = true, failed = false) }
         viewModelScope.launch {
             val failed = try {

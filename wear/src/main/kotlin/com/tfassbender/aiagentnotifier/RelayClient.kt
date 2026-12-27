@@ -9,7 +9,7 @@ import org.json.JSONObject
 class RelayException(val status: Int) : IOException("The relay answered with $status")
 
 /** The relay's endpoints for the watch, see doc/architecture.md. All calls block. */
-class RelayClient(private val baseUrl: String = BuildConfig.RELAY_URL) {
+class RelayClient(private val baseUrl: String) {
     class Registration(val secret: String, val code: PairingCode)
 
     fun register(fid: String): Registration = call("POST", "/register", body = JSONObject().put("fid", fid)) {

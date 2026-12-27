@@ -23,6 +23,15 @@ class Store(context: Context) {
             putBoolean("question", value.question)
         }
 
+    /** Null until the app was set up from the PC. A new one needs a new registration; the switches are kept. */
+    var config: Config?
+        get() = prefs.getString("config", null)?.let(Config::fromJson)
+        set(value) {
+            clearRegistration()
+            // Written at once, because the app may restart right after this.
+            prefs.edit(commit = true) { putString("config", value?.toJson()) }
+        }
+
     /** Proves to the relay that a request comes from this watch. Null until registered. */
     val secret: String? get() = prefs.getString("secret", null)
 

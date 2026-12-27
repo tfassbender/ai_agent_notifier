@@ -36,14 +36,33 @@ import kotlinx.coroutines.delay
 fun App(state: UiState, viewModel: MainViewModel, notificationsAllowed: Boolean, openSettings: () -> Unit) {
     MaterialTheme(colorScheme = OrangeColors) {
         AppScaffold {
-            if (state.showsCode) {
+            if (!state.configured) {
+                SetupScreen()
+            } else if (state.showsCode) {
                 CodeScreen(state, viewModel, notificationsAllowed, openSettings)
             } else {
                 SettingsScreen(state, viewModel, notificationsAllowed, openSettings)
             }
+            ConfigQuestion(state.offeredConfig, viewModel)
         }
     }
 }
+
+@Composable
+private fun SetupScreen() = List {
+    item { Title(stringResource(R.string.setup_title)) }
+    item { Note(stringResource(R.string.setup_text)) }
+}
+
+@Composable
+private fun ConfigQuestion(config: Config?, viewModel: MainViewModel) = AlertDialog(
+    visible = config != null,
+    onDismissRequest = viewModel::declineConfig,
+    title = { Text(stringResource(R.string.config_question), textAlign = TextAlign.Center) },
+    text = { Text(config?.relayHost.orEmpty(), textAlign = TextAlign.Center) },
+    confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = viewModel::acceptConfig) },
+    dismissButton = { AlertDialogDefaults.DismissButton(onClick = viewModel::declineConfig) },
+)
 
 @Composable
 private fun CodeScreen(

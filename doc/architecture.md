@@ -87,12 +87,16 @@ PCs share one key without having it.
 no address; the README has a text with which Claude Code does the setup.
 
 **Cloudflare Worker instead of an own server.** Nothing to maintain, and it doesn't depend on a home server. The
-address is set when the app is built. An own subdomain can later point to another relay without a new build.
+address is stored on the watch and the PCs. An own subdomain can later point to another relay without changing them.
 
 **Own Firebase project.** The relay's key then can't reach any other app.
 
 **No phone app.** Google recommends FCM directly to the watch. Near the phone, the watch generally uses the phone's
 connection over Bluetooth, otherwise Wi-Fi. If delivery proves unreliable in step 1, this is reconsidered.
+
+**One APK for everyone.** The app gets the relay's address and the Firebase values at runtime, so the published APK
+contains neither. `scripts/install-watch.mjs` passes them over adb as an extra of the start intent. Any app on the watch
+could send such an intent, so the user has to confirm the address on the watch.
 
 **Filtering on the watch.** Switches take effect immediately, even offline.
 
@@ -106,5 +110,5 @@ connection over Bluetooth, otherwise Wi-Fi. If delivery proves unreliable in ste
 | PC secret | Yes, can send to one watch | User profile on the PC |
 | Watch secret | Yes | App storage on the watch |
 | Release signing key | **Yes**, app updates need it | Outside the repository, with a backup |
-| `google-services.json` | No, identifies the project and ships in the app | Gitignored |
-| Relay address, database id | No | Gitignored `wrangler.jsonc`; example file committed. The app reads the address from `relay.url` in the gitignored `local.properties` |
+| `google-services.json` | No, identifies the project | User profile on the PC; sent to the app during installation |
+| Relay address, database id | No | Gitignored `wrangler.jsonc`; example file committed. The app gets the address during installation |

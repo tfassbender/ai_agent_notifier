@@ -28,7 +28,7 @@ The reasons are in [architecture.md](architecture.md).
 The main unknown is whether pushes arrive reliably while the watch is asleep. This is tested before anything else.
 
 - [x] Create the Firebase project ([firebase_setup.md](firebase_setup.md))
-- [ ] Create the release signing key outside the repository and back it up
+- [x] Release signing key, shared with other apps and stored outside the repository
 - [x] Minimal watch app: notification permission, receives a push, shows it, vibrates
 - [x] Local sender script that uses the service account key directly (for this test only,
   removed in step 3)
@@ -83,3 +83,10 @@ the watch was switching between Wi-Fi and Bluetooth or had no connection.
 ## Later, if wanted
 
 Monitoring with alerts, a tile, "on for 2 hours", other agents, encrypted content, Play Store release.
+
+## Release
+
+1. Set the version in `wear/build.gradle.kts` and `plugin/.claude-plugin/plugin.json`.
+2. Run all tests, then `./gradlew :wear:assembleRelease`. Signing needs `signing/keystore.properties`.
+3. Test the APK on a watch.
+4. Create the tag and the GitHub release, with the APK attached as `ai-agent-notifier.apk`. The README links to that name.

@@ -1,7 +1,7 @@
 {
   "name": "ai-agent-notifier",
   "description": "Notifies your Wear OS watch when Claude Code is done or needs an answer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": { "name": "Tobias Faßbender" },
   "repository": "https://github.com/tfassbender/ai_agent_notifier",
   "license": "MIT"

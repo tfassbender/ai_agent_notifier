@@ -17,7 +17,8 @@ This app gets its own project so that its key can't reach other apps.
 
 1. In the project, add an Android app. Wear OS apps count as Android apps.
 2. Package name: `com.tfassbender.aiagentnotifier`. It must match the app exactly.
-3. Download `google-services.json` to `wear/google-services.json`. It is gitignored.
+3. Download `google-services.json` to `.ai-agent-notifier` in your user profile. `scripts/install-watch.mjs` sends its
+   values to the app; they are not part of the APK.
 
 ## 3. Create the key for the relay
 
