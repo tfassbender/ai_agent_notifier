@@ -15,6 +15,11 @@ export function buildNotification(settings, event, fields) {
     const text = shorten(fields[name], max);
     if (text) body[name] = text;
   }
+  // The watch shows "project" in the title, where long names are cut off. The text has more room.
+  if (body.project && body.message) {
+    body.message = `${body.project}: ${body.message}`;
+    delete body.project;
+  }
   return body;
 }
 

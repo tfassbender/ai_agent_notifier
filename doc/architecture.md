@@ -57,6 +57,8 @@ Body of `POST /notify`. Only `event` is required; the PC leaves out whatever the
 ```
 
 - `event` is `done` or `question`.
+- The app shows `project` in the title. The `notify` script puts it at the start of `message` instead, if both are sent,
+  because the title is cut off on small watches.
 - Texts are shortened on the PC, and the relay enforces a maximum size. FCM allows about 4 KB per message.
 - The relay sends a data-only FCM message with high priority and a short lifetime, so the app can filter it and
   outdated alerts are dropped.

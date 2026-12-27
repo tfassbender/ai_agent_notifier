@@ -22,7 +22,7 @@ export default {
   // What a notification contains. Everything listed here passes through the relay and Google's push service.
   show: [
     "agent",      // e.g. Claude Code
-    "project",    // name of the project folder
+    "project",    // name of the project folder, at the start of the message
     "message",    // e.g. "Claude needs your permission"
     // "answer",  // start of Claude's answer or question; can contain code or other project details
   ],

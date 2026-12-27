@@ -73,9 +73,14 @@ describe("notification", () => {
     assert.deepEqual(buildNotification(DEFAULT_SETTINGS, "done", fields), {
       event: "done",
       agent: "Claude Code",
-      project: "demo",
-      message: "needs you",
+      message: "demo: needs you",
     });
+  });
+
+  it("names the project also without a message, and never if it is turned off", () => {
+    const build = (...show) => buildNotification({ events: ["done"], show }, "done", fields);
+    assert.deepEqual(build("project"), { event: "done", project: "demo" });
+    assert.deepEqual(build("message"), { event: "done", message: "needs you" });
   });
 
   it("contains only what the user wants", () => {
@@ -97,7 +102,7 @@ describe("notification", () => {
     const long = Object.fromEntries(show.map((name) => [name, "😀".repeat(5000)]));
     const body = buildNotification({ events: ["done"], show }, "done", long);
     assert.ok(Buffer.byteLength(JSON.stringify(body)) < 3000);
-    assert.match(body.message, /^(😀)+…$/u);
+    assert.match(body.message, /^(😀)+…: (😀)+…$/u);
   });
 });
 
@@ -168,8 +173,7 @@ describe("Claude Code: questions", () => {
     assert.deepEqual(requests[0].body, {
       event: "question",
       agent: "Claude Code",
-      project: "my_project",
-      message: "Permission?",
+      message: "my_project: Permission?",
     });
   });
 
@@ -182,7 +186,7 @@ describe("Claude Code: questions", () => {
     await hook("PostToolUse", question);
     await hook("PreToolUse", { tool_name: "ExitPlanMode", tool_input: { plan: "..." } });
     await permission();
-    assert.equal(requests[0].body.message, "Claude has a question for you");
+    assert.equal(requests[0].body.message, "my_project: Claude has a question for you");
     assert.equal(requests[0].body.answer, undefined);
     assert.equal(requests[1].body.answer, "Which color?");
     assert.deepEqual(requests[2].body, { event: "question", message: "Claude wants you to review its plan" });
@@ -194,7 +198,7 @@ describe("Claude Code: questions", () => {
     await permission({ session_id: "s2" });
     await hook("PostToolUse", question);
     await permission();
-    assert.deepEqual(requests.map((request) => request.body.message), ["Permission?", "Permission?"]);
+    assert.deepEqual(requests.map((request) => request.body.message), ["my_project: Permission?", "my_project: Permission?"]);
   });
 
   it("ignores other notifications", async () => {

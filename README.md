@@ -96,7 +96,7 @@ export default {
   ],
   show: [
     "agent",      // e.g. Claude Code
-    "project",    // name of the project folder
+    "project",    // name of the project folder, at the start of the message
     "message",    // e.g. "Claude needs your permission"
     // "answer",  // start of Claude's answer or question
   ],
