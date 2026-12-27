@@ -3,6 +3,7 @@
 
     <uses-feature android:name="android.hardware.type.watch" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -14,6 +15,11 @@
         <!-- Works without a phone app. -->
         <meta-data
             android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <!-- Firebase addresses the watch by its installation ID; registration tokens are deprecated. -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
             android:value="true" />
 
         <activity

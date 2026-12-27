@@ -1,6 +1,6 @@
 # Implementation plan
 
-Status: steps 0-2 done, except for the open points listed there. Steps 3 and 4 not started.
+Status: steps 0-3 done, except for the open points listed in step 1. Step 4 not started.
 
 ## Decisions
 
@@ -27,8 +27,8 @@ The main unknown is whether pushes arrive reliably while the watch is asleep. Th
 - [x] Create the Firebase project ([firebase_setup.md](firebase_setup.md))
 - [ ] Create the release signing key outside the repository and back it up
 - [x] Minimal watch app: notification permission, receives a push, shows it, vibrates
-- [x] Local sender script that uses the service account key directly (for this test only):
-  `scripts/delivery-test.mjs`
+- [x] Local sender script that uses the service account key directly (for this test only,
+  removed in step 3)
 - [x] Test in the Wear OS emulator, also with simulated deep sleep
 - [x] Test on the real watch (Galaxy Watch 9, Wear OS 7) in everyday use, phone connected over Bluetooth
 - [ ] Not tested: Wi-Fi without the phone, and lying untouched for 30+ minutes
@@ -53,11 +53,13 @@ the watch was switching between Wi-Fi and Bluetooth or had no connection.
 
 ## Step 3: watch app (`wear/`)
 
-- [ ] Kotlin and Compose for Wear OS
-- [ ] Pairing screen with code, renewing the code, unpairing
-- [ ] Switches: all notifications, "done", "question". Filtering happens on the watch, so it also works offline
-- [ ] Report a changed Firebase token to the relay
-- [ ] Tests for filtering
+- [x] Kotlin and Compose for Wear OS
+- [x] Pairing screen with code, renewing the code, unpairing
+- [x] Switches: all notifications, "done", "question". Filtering happens on the watch, so it also works offline
+- [x] Report a changed Firebase installation ID to the relay
+- [x] Tests for filtering
+- [x] Test on the real watch: pairing, both events, and "question" switched off. The other switches were tested in the
+  emulator
 
 **Done when** pairing and all switches work on the real watch.
 

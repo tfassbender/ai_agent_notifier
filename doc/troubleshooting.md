@@ -23,7 +23,7 @@ at the first part that fails.
 | 1027 | Daily request limit of the free plan reached | Wait until midnight UTC, look for the cause |
 | 1102 | CPU limit exceeded | Check that the Firebase login is reused |
 | FCM 401 or 403 | Service account key invalid or missing its role | See [firebase_setup.md](firebase_setup.md) |
-| FCM 404 `UNREGISTERED` | App was uninstalled or its token is outdated | Open the app, pair again if needed |
+| FCM 404 `UNREGISTERED` | App was uninstalled or its installation ID is outdated | Open the app, pair again if needed |
 
 ## Notifications arrive late
 

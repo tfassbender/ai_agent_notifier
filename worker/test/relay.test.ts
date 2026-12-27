@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import relay, { cleanUp } from "../src/index";
 import { newCode } from "../src/secrets";
 
-const TOKEN = "test-token:APA91b-0123456789_abcdef";
+const FID = "cFakeInstallation-ID_1";
 const MINUTE = 60_000;
 
 let env: Env;
@@ -69,7 +69,7 @@ function call(method: string, path: string, options: { secret?: string; body?: u
 }
 
 async function register() {
-  const response = await call("POST", "/register", { body: { token: TOKEN } });
+  const response = await call("POST", "/register", { body: { fid: FID } });
   expect(response.status).toBe(201);
   return response.json<{ secret: string; code: string; expiresAt: number }>();
 }
@@ -149,7 +149,7 @@ describe("notify", () => {
     expect(pushes).toHaveLength(1);
     expect(pushes[0]!.url).toBe("https://fcm.googleapis.com/v1/projects/test-project/messages:send");
     expect(pushes[0]!.message).toEqual({
-      token: TOKEN,
+      fid: FID,
       data: { event: "question", agent: "Claude Code", project: "demo", message: "needs you" },
       android: { priority: "HIGH", ttl: "600s" },
     });
@@ -218,17 +218,27 @@ describe("notify", () => {
     expect((await call("POST", "/notify", { secret: pc, body })).status).toBe(502);
     expect(await count("watches")).toBe(1);
     expect(log).toHaveBeenCalledOnce();
-    expect(JSON.stringify(log.mock.calls)).not.toMatch(/private text|APA91b/);
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/private text|cFakeInstallation/);
   });
 });
 
 describe("watch", () => {
-  it("replaces its token", async () => {
+  it("replaces its installation ID", async () => {
     const { watch, pc } = await pairedPc();
-    const token = `${TOKEN}-new`;
-    expect((await call("PUT", "/token", { secret: watch.secret, body: { token } })).status).toBe(204);
+    const fid = `${FID}-new`;
+    expect((await call("PUT", "/fid", { secret: watch.secret, body: { fid } })).status).toBe(204);
     await call("POST", "/notify", { secret: pc, body: { event: "done" } });
-    expect(pushes[0]!.message.token).toBe(token);
+    expect(pushes[0]!.message.fid).toBe(fid);
+  });
+
+  it("sees how many PCs are paired", async () => {
+    const pcs = async (secret: string) =>
+      (await (await call("GET", "/register", { secret })).json<{ pcs: number }>()).pcs;
+    await pairedPc();
+    const watch = await register();
+    expect(await pcs(watch.secret)).toBe(0);
+    await pair(watch.code);
+    expect(await pcs(watch.secret)).toBe(1);
   });
 
   it("unpairs all PCs when it unregisters", async () => {
@@ -244,8 +254,8 @@ describe("watch", () => {
     expect((await call("POST", "/code", { secret: pc })).status).toBe(401);
   });
 
-  it("needs a valid token to register", async () => {
-    expect((await call("POST", "/register", { body: { token: "short" } })).status).toBe(400);
+  it("needs a valid installation ID to register", async () => {
+    expect((await call("POST", "/register", { body: { fid: "short" } })).status).toBe(400);
   });
 });
 

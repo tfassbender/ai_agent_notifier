@@ -5,16 +5,12 @@ import com.google.firebase.messaging.RemoteMessage
 
 class PushService : FirebaseMessagingService() {
 
-    override fun onNewToken(token: String) = DeliveryLog(this).saveToken(token)
+    /** Called on app start and whenever the ID changes. */
+    override fun onRegistered(installationId: String) = RegistrationWorker.start(this)
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val receivedAt = System.currentTimeMillis()
-        val data = message.data
-        Notifications.show(
-            context = this,
-            title = if (data["event"] == "question") "Question" else "Done",
-            text = listOfNotNull(data["project"], data["message"]).joinToString(": "),
-        )
-        DeliveryLog(this).addReceived(data["id"] ?: "unknown", receivedAt, message.sentTime, message.priority)
+        if (Store(this).switches.allow(message.data["event"])) {
+            Notifications.show(this, Alert.from(message.data))
+        }
     }
 }

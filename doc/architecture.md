@@ -1,10 +1,10 @@
 # Architecture
 
-The relay is implemented. The watch app is only a delivery test so far, and the PC side is not started.
+The relay and the watch app are implemented, the PC side is not started.
 
 ```
  PAIRING (once)
-   Watch --POST /register (FCM token)--> Relay --> watch secret + pairing code
+   Watch --POST /register (installation ID)--> Relay --> watch secret + pairing code
    User types the code on the PC
    PC ----POST /pair (code)-----------> Relay --> PC secret
 
@@ -26,13 +26,16 @@ Secrets are sent as `Authorization: Bearer <secret>`.
 
 | Endpoint | Caller | Purpose |
 |---|---|---|
-| `POST /register` | Watch, no secret | Stores the FCM token; returns the watch secret and a pairing code |
+| `POST /register` | Watch, no secret | Stores the Firebase installation ID; returns the watch secret and a pairing code |
+| `GET /register` | Watch | Number of paired PCs |
 | `POST /code` | Watch | New pairing code, e.g. for another PC |
-| `PUT /token` | Watch | Replaces the FCM token |
+| `PUT /fid` | Watch | Replaces the installation ID |
 | `DELETE /register` | Watch | Deletes the watch and all its PCs |
 | `POST /pair` | PC, no secret | Swaps a pairing code for a PC secret |
 | `POST /notify` | PC | Sends an event to the paired watch only |
 
+- The relay addresses a watch by its Firebase installation ID; Firebase has deprecated registration tokens.
+- While the watch shows a code, it asks every 5 seconds whether a PC was paired.
 - Pairing codes work once and expire after 10 minutes.
 - Secrets are random and stored only as hashes.
 - Limits per minute: 10 registrations and 10 pairing attempts per IP address, 20 requests per PC or watch.
@@ -92,4 +95,4 @@ connection over Bluetooth, otherwise Wi-Fi. If delivery proves unreliable in ste
 | Watch secret | Yes | App storage on the watch |
 | Release signing key | **Yes**, app updates need it | Outside the repository, with a backup |
 | `google-services.json` | No, identifies the project and ships in the app | Gitignored |
-| Relay address, database id | No | Gitignored `wrangler.jsonc`; example file committed |
+| Relay address, database id | No | Gitignored `wrangler.jsonc`; example file committed. The app reads the address from `relay.url` in the gitignored `local.properties` |

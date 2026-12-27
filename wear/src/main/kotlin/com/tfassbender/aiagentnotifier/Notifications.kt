@@ -21,7 +21,7 @@ object Notifications {
         return granted && manager(context).areNotificationsEnabled()
     }
 
-    fun show(context: Context, title: String, text: String) {
+    fun show(context: Context, alert: Alert) {
         if (!allowed(context)) return
         val manager = manager(context)
         manager.createNotificationChannel(
@@ -39,8 +39,11 @@ object Notifications {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setColor(context.getColor(R.color.orange))
+            .setContentTitle(alert.title)
+            .setContentText(alert.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(alert.text))
+            .setSubText(alert.agent)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setContentIntent(openApp)
             .setAutoCancel(true)

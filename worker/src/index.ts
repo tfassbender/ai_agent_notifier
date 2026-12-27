@@ -19,9 +19,10 @@ type Handler = (request: Request, env: Env) => Promise<Response>;
 const routes: Record<string, Handler> = {
   "GET /": async () => new Response("AI Agent Notifier relay\n"),
   "POST /register": register,
+  "GET /register": registration,
   "DELETE /register": unregister,
   "POST /code": renewCode,
-  "PUT /token": replaceToken,
+  "PUT /fid": replaceFid,
   "POST /pair": pair,
   "POST /notify": notify,
 };
@@ -48,24 +49,33 @@ export default {
 
 async function register(request: Request, env: Env): Promise<Response> {
   await limitByIp(request, env, "register");
-  const token = fcmToken(await readJson(request));
+  const fid = installationId(await readJson(request));
   const secret = newSecret();
   const watch = await env.DB.prepare(
-    "INSERT INTO watches (secret_hash, fcm_token, created_at) VALUES (?, ?, ?) RETURNING id",
+    "INSERT INTO watches (secret_hash, fid, created_at) VALUES (?, ?, ?) RETURNING id",
   )
-    .bind(await hash(secret), token, Date.now())
+    .bind(await hash(secret), fid, Date.now())
     .first<{ id: number }>();
   return Response.json({ secret, ...(await createCode(env, watch!.id)) }, { status: 201 });
+}
+
+/** Lets the watch see when a PC was paired. */
+async function registration(request: Request, env: Env): Promise<Response> {
+  const watchId = await authenticateWatch(request, env);
+  const pcs = await env.DB.prepare("SELECT count(*) AS count FROM pcs WHERE watch_id = ?")
+    .bind(watchId)
+    .first<{ count: number }>();
+  return Response.json({ pcs: pcs!.count });
 }
 
 async function renewCode(request: Request, env: Env): Promise<Response> {
   return Response.json(await createCode(env, await authenticateWatch(request, env)));
 }
 
-async function replaceToken(request: Request, env: Env): Promise<Response> {
+async function replaceFid(request: Request, env: Env): Promise<Response> {
   const watchId = await authenticateWatch(request, env);
-  const token = fcmToken(await readJson(request));
-  await env.DB.prepare("UPDATE watches SET fcm_token = ? WHERE id = ?").bind(token, watchId).run();
+  const fid = installationId(await readJson(request));
+  await env.DB.prepare("UPDATE watches SET fid = ? WHERE id = ?").bind(fid, watchId).run();
   return new Response(null, { status: 204 });
 }
 
@@ -111,15 +121,15 @@ async function pair(request: Request, env: Env): Promise<Response> {
 async function notify(request: Request, env: Env): Promise<Response> {
   const secretHash = await bearerHash(request);
   const target = await env.DB.prepare(
-    "SELECT pcs.id AS pcId, watches.id AS watchId, fcm_token AS token FROM pcs " +
+    "SELECT pcs.id AS pcId, watches.id AS watchId, fid FROM pcs " +
       "JOIN watches ON watches.id = pcs.watch_id WHERE pcs.secret_hash = ?",
   )
     .bind(secretHash)
-    .first<{ pcId: number; watchId: number; token: string }>();
+    .first<{ pcId: number; watchId: number; fid: string }>();
   if (!target) throw new HttpError(401, "unknown secret");
   await limit(env.DEVICE_LIMITER, `pc:${target.pcId}`);
 
-  const result = await sendPush(env, target.token, notification(await readJson(request)));
+  const result = await sendPush(env, target.fid, notification(await readJson(request)));
   if (result === "gone") {
     await deleteWatch(env, target.watchId);
     throw new HttpError(410, "the app was removed from the watch, pair again");
@@ -169,11 +179,12 @@ async function limit(limiter: RateLimit, key: string): Promise<void> {
   if (!success) throw new HttpError(429, "too many requests");
 }
 
-function fcmToken(body: Record<string, unknown>): string {
-  if (typeof body.token !== "string" || !/^[\w:-]{20,1000}$/.test(body.token)) {
-    throw new HttpError(400, "token is missing or invalid");
+/** The Firebase installation ID identifies the app on one watch. */
+function installationId(body: Record<string, unknown>): string {
+  if (typeof body.fid !== "string" || !/^[\w-]{20,64}$/.test(body.fid)) {
+    throw new HttpError(400, "fid is missing or invalid");
   }
-  return body.token;
+  return body.fid;
 }
 
 async function readJson(request: Request): Promise<Record<string, unknown>> {

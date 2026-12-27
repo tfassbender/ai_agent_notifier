@@ -2,4 +2,27 @@
 <resources>
     <string name="app_name">AI Agent Notifier</string>
     <string name="channel_alerts">Agent alerts</string>
+
+    <string name="pair_title">Pair a PC</string>
+    <string name="pair_hint">Enter this code on the PC. Valid until %1$s.</string>
+    <string name="code_expired">The code has expired.</string>
+    <string name="new_code">New code</string>
+    <string name="loading">Connecting…</string>
+    <string name="no_connection">No connection to the relay</string>
+    <string name="try_again">Try again</string>
+
+    <string name="switch_all">Notifications</string>
+    <string name="switch_done">Done</string>
+    <string name="switch_question">Question</string>
+    <plurals name="paired_pcs">
+        <item quantity="one">%1$d PC paired</item>
+        <item quantity="other">%1$d PCs paired</item>
+    </plurals>
+    <string name="add_pc">Add a PC</string>
+    <string name="unpair">Unpair all</string>
+    <string name="unpair_question">Unpair all PCs?</string>
+    <string name="unpair_text">They have to be paired again with a new code.</string>
+
+    <string name="not_allowed">Notifications are blocked</string>
+    <string name="open_settings">Open settings</string>
 </resources>
