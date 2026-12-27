@@ -9,7 +9,7 @@ at the first part that fails.
    permission to show notifications? Is "do not disturb" or a sleep mode active?
 2. **PC settings:** is the event commented out in the settings file?
 3. **Hook:** does it run? `claude --debug` shows hook activity. "Done" only comes after about 60 seconds without input.
-4. **Script:** call `notify` by hand and check its log file.
+4. **Script:** run `node plugin/notify.mjs send done` and check `.ai-agent-notifier/notify.log` in the user profile.
 5. **Relay:** run `npx wrangler tail` in `worker/` and trigger a notification. Does the request appear?
 6. **Firebase:** does the relay log an error from FCM? See below.
 7. **Connection of the watch:** it needs the phone nearby over Bluetooth, or Wi-Fi.

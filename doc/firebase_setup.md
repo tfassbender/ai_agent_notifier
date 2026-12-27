@@ -1,6 +1,6 @@
 # Firebase setup
 
-Done once by the operator of the relay; users never need this. Menu names may differ slightly.
+Done once by everyone who runs a relay. The README has a text that lets Claude Code do most of it by command. Menu names may differ slightly.
 
 ## How Firebase is organised
 

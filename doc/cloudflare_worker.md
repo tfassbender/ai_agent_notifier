@@ -1,6 +1,6 @@
 # Cloudflare Worker
 
-Done once by the operator of the relay.
+Done once by everyone who runs a relay. The README has a text that lets Claude Code do most of it.
 
 ## What is a Worker?
 
@@ -69,6 +69,11 @@ The domain must already be managed by Cloudflare in the same account.
    the local network may not find it for a while.
 
 Other subdomains and existing servers on the domain are not affected.
+
+### Without an own domain
+
+Remove `routes` from `wrangler.jsonc` and set `"workers_dev": true`. The relay is then available at
+`https://ai-agent-notifier.<your subdomain>.workers.dev`, which `npx wrangler deploy` prints.
 
 ## Everyday commands
 

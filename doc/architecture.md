@@ -1,6 +1,6 @@
 # Architecture
 
-The relay and the watch app are implemented, the PC side is not started.
+All parts are implemented.
 
 ```
  PAIRING (once)
@@ -63,19 +63,29 @@ Body of `POST /notify`. Only `event` is required; the PC leaves out whatever the
 
 ## Claude Code events
 
-| Hook | Matcher | Event |
+| Hook | Matcher | Effect |
 |---|---|---|
-| `Notification` | `idle_prompt` (about 60 seconds after finishing, without input) | `done` |
-| `Notification` | `permission_prompt` | `question` |
+| `Stop` | | Sends `done` after a delay (60 seconds), unless it is canceled |
+| `UserPromptSubmit`, `SessionEnd` | | Cancels `done` |
+| `Notification` | `permission_prompt` (after about 6 seconds), `elicitation_dialog` | Sends `question` |
+| `PreToolUse`, `PostToolUse` | `AskUserQuestion`, `ExitPlanMode` | Remembers that a question or plan is open, because Claude Code reports both with the text of a permission |
+
+Claude Code's `idle_prompt` would fit `done`, but it did not arrive in a test with version 2.1.358, neither here nor in
+another hook. The calls share small files in `.ai-agent-notifier/sessions`.
+
+The hook runs in the background and always succeeds. If the settings file is broken, only a hint about that is sent.
 
 ## Decisions
 
 **A relay instead of sending from the PC.** Sending through FCM needs the project's private key. If it shipped with
-the script, any user could extract it and send notifications to everyone. The alternative, one Firebase project per
-user, is too much setup.
+the script, any user could extract it and send notifications to everyone. The relay also lets several
+PCs share one key without having it.
+
+**Everyone runs their own relay.** A shared one would have to pay for and answer for all users. The repository contains
+no address; the README has a text with which Claude Code does the setup.
 
 **Cloudflare Worker instead of an own server.** Nothing to maintain, and it doesn't depend on a home server. The
-address is an own subdomain because it is built into the app: it can later point to another relay without an app update.
+address is set when the app is built. An own subdomain can later point to another relay without a new build.
 
 **Own Firebase project.** The relay's key then can't reach any other app.
 

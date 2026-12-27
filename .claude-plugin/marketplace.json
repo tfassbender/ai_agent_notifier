@@ -1,0 +1,12 @@
+{
+  "name": "ai-agent-notifier",
+  "description": "AI Agent Notifier: notifications of AI agents on a Wear OS watch",
+  "owner": { "name": "Tobias Faßbender" },
+  "plugins": [
+    {
+      "name": "ai-agent-notifier",
+      "source": "./plugin",
+      "description": "Notifies your Wear OS watch when Claude Code is done or needs an answer"
+    }
+  ]
+}

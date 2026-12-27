@@ -1,13 +1,16 @@
 # Implementation plan
 
-Status: steps 0-3 done, except for the open points listed in step 1. Step 4 not started.
+Status: steps 0-4 done, except for the open points listed in steps 1 and 4.
 
 ## Decisions
 
 - Name AI Agent Notifier, package `com.tfassbender.aiagentnotifier`.
-- One Firebase project for the whole app, used only for this app.
+- Everyone runs their own relay and Firebase project. No address is built into the repository. The README contains a text
+  that lets Claude Code guide users through the setup.
+- The Firebase project is used only for this app.
 - Watch app only, no phone app. English only.
-- Relay: Cloudflare Worker (free plan), TypeScript, D1 database, on an own subdomain. Anyone may pair.
+- Relay: Cloudflare Worker (free plan), TypeScript, D1 database, on an own subdomain or a
+  `workers.dev` address. No accounts: whoever knows the address can register a watch.
 - Public repository, MIT license. All secrets stay out of it.
 - Sounds are not part of this project. Claude Code runs several hooks for the same event, so existing sound hooks
   keep working and no multiplexer is needed.
@@ -65,12 +68,15 @@ the watch was switching between Wi-Fi and Bluetooth or had no connection.
 
 ## Step 4: PC side (`plugin/`)
 
-- [ ] `notify` command in Node without dependencies, usable by any agent or script
-- [ ] Pairing command; the secret is stored in the user profile
-- [ ] Settings file, created with comments on first use and never overwritten
-- [ ] Claude Code plugin: `idle_prompt` sends "done", `permission_prompt` sends "question", both in the background
-- [ ] Failures never disturb the agent: short timeout, errors only in a log file
-- [ ] Tests for the settings and the message text
+- [x] `notify` command in Node without dependencies, usable by any agent or script
+- [x] Pairing command; the secret is stored in the user profile
+- [x] Settings file, created with comments on first use and never overwritten
+- [x] Claude Code plugin: sends "done" 60 seconds after Claude has finished and "question" for permissions,
+  questions and plans, in the background
+- [x] Failures never disturb the agent: short timeout, errors only in a log file
+- [x] Tests for the settings and the message text
+- [x] Test in a real Claude Code session: permission, question with choices, done
+- [ ] Not tested: plan approval in a real session, and the README's setup text with new accounts
 
 **Done when** a real Claude Code session triggers both notifications on the watch.
 
